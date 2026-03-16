@@ -8,6 +8,7 @@ import {
     Camera,
     ChevronDown,
     Search,
+    Link,
 } from 'lucide-react';
 import DashboardLayout from '@/layouts/DashboardLayout';
 
@@ -64,8 +65,10 @@ export default function PurchasePage({
             },
         ],
         notes: '',
-        discount_total: 0,
-        tax_percent: 0,
+        discount_percent: null,
+        discount_total: null,
+        tax_percent: null,
+        tax_total: 0,
         charges: [] as { label: string; value: number }[],
         paid_amount: 0,
         payment_mode: 'Cash',
@@ -102,10 +105,10 @@ export default function PurchasePage({
             (acc, c) => acc + Number(c.value),
             0,
         );
-        const taxAmount = (itemTotalAfterItemDiscount * data.tax_percent) / 100;
+        // const taxAmount = (itemTotalAfterItemDiscount * data.tax_percent) / 100;
         return (
             itemTotalAfterItemDiscount +
-            taxAmount +
+            data.tax_total +
             chargesTotal -
             data.discount_total
         );
@@ -161,6 +164,51 @@ export default function PurchasePage({
         setImagePreview(null);
     };
 
+    const handleDiscountChange = (
+        type: 'percent' | 'amount',
+        value: number,
+    ) => {
+        const numValue = Number(value);
+        if (type === 'percent') {
+            const calculatedAmount = (subTotal * numValue) / 100;
+            setData({
+                ...data,
+                discount_percent: numValue,
+                discount_total: calculatedAmount,
+            });
+        } else {
+            const calculatedPercent =
+                subTotal > 0 ? (numValue / subTotal) * 100 : 0;
+            setData({
+                ...data,
+                discount_total: numValue,
+                discount_percent: calculatedPercent,
+            });
+        }
+    };
+
+    const handleTaxChange = (type: 'percent' | 'amount', value: number) => {
+        const numValue = Number(value);
+        if (type === 'percent') {
+            const calculatedAmount = (subTotal * numValue) / 100;
+            setData({
+                ...data,
+                tax_percent: numValue,
+                tax_total: calculatedAmount,
+            });
+        } else {
+            const calculatedPercent =
+                subTotal > 0 ? (numValue / subTotal) * 100 : 0;
+            setData({
+                ...data,
+                tax_total: numValue,
+                tax_percent: calculatedPercent,
+            });
+        }
+    };
+
+    const dueAmount = totalAmount - (data.paid_amount || 0);
+
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         post(route('purchase.store')); // Ensure your route helper is set up
@@ -170,7 +218,7 @@ export default function PurchasePage({
         <DashboardLayout user={auth.user}>
             <Head title="Create Purchase Bill" />
 
-            <div className='p-6 bg-gray-50 min-h-screen font-sans'>
+            <div className="min-h-screen bg-gray-50 p-6 font-sans">
                 <div className="mb-6 flex items-center">
                     <h1 className="text-xl font-semibold text-gray-800">
                         Create Purchase Bill
@@ -565,21 +613,38 @@ export default function PurchasePage({
                         </div>
 
                         <div className="space-y-4">
+                            {/* Action Buttons */}
                             <div className="flex justify-end gap-4 text-xs font-bold tracking-wider text-emerald-600 uppercase">
-                                <button
-                                    type="button"
-                                    onClick={() => setData('discount_total', 0)}
-                                    className="hover:text-emerald-700"
-                                >
-                                    + Add Discount
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setData('tax_percent', 0)}
-                                    className="hover:text-emerald-700"
-                                >
-                                    + Add Tax
-                                </button>
+                                {data.discount_total === null && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setData({
+                                                ...data,
+                                                discount_total: 0,
+                                                discount_percent: 0,
+                                            })
+                                        }
+                                        className="hover:text-emerald-700"
+                                    >
+                                        + Add Discount
+                                    </button>
+                                )}
+                                {data.tax_percent === null && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setData({
+                                                ...data,
+                                                tax_percent: 0,
+                                                tax_total: 0,
+                                            })
+                                        }
+                                        className="hover:text-emerald-700"
+                                    >
+                                        + Add Tax
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -595,41 +660,143 @@ export default function PurchasePage({
                             </div>
 
                             <div className="space-y-3">
-                                {/* Global Discount Input */}
-                                <div className="flex items-center justify-end gap-3">
-                                    <span className="text-sm text-gray-500">
-                                        Global Discount (Tk)
-                                    </span>
-                                    <input
-                                        type="number"
-                                        className="w-40 rounded border px-3 py-1 text-right"
-                                        value={data.discount_total}
-                                        onChange={(e) =>
-                                            setData(
-                                                'discount_total',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
+                                {/* Global Discount Input Group */}
+                                {data.discount_total !== null && (
+                                    <div className="flex animate-in items-center justify-end gap-3 fade-in slide-in-from-top-1">
+                                        <span className="text-sm text-gray-500">
+                                            Discount
+                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            {/* Percentage Input */}
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    className="w-20 rounded border px-2 py-1 pr-6 text-right"
+                                                    value={
+                                                        data.discount_percent
+                                                    }
+                                                    onChange={(e) =>
+                                                        handleDiscountChange(
+                                                            'percent',
+                                                            Number(
+                                                                e.target.value,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                                <span className="absolute top-1/2 right-2 -translate-y-1/2 text-gray-400">
+                                                    %
+                                                </span>
+                                            </div>
 
-                                {/* Global Tax Input */}
-                                <div className="flex items-center justify-end gap-3">
-                                    <span className="text-sm text-gray-500">
-                                        VAT/Tax (%)
-                                    </span>
-                                    <input
-                                        type="number"
-                                        className="w-40 rounded border px-3 py-1 text-right"
-                                        value={data.tax_percent}
-                                        onChange={(e) =>
-                                            setData(
-                                                'tax_percent',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
+                                            <Link
+                                                size={14}
+                                                className="text-emerald-500"
+                                            />
+
+                                            {/* Amount Input */}
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    className="w-32 rounded border py-1 pr-3 pl-8 text-right"
+                                                    value={data.discount_total}
+                                                    onChange={(e) =>
+                                                        handleDiscountChange(
+                                                            'amount',
+                                                            Number(
+                                                                e.target.value,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                                <span className="absolute top-1/2 left-2 -translate-y-1/2 text-gray-400">
+                                                    Tk.
+                                                </span>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setData({
+                                                        ...data,
+                                                        discount_total: null,
+                                                        discount_percent: null,
+                                                    })
+                                                }
+                                                className="text-red-400 hover:text-red-600"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Global Tax Input Group */}
+                                {data.tax_percent !== null && (
+                                    <div className="flex animate-in items-center justify-end gap-3 fade-in slide-in-from-top-1">
+                                        <span className="text-sm text-gray-500">
+                                            Tax / VAT
+                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    className="w-20 rounded border px-2 py-1 pr-6 text-right"
+                                                    value={data.tax_percent}
+                                                    onChange={(e) =>
+                                                        handleTaxChange(
+                                                            'percent',
+                                                            Number(
+                                                                e.target.value,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                                <span className="absolute top-1/2 right-2 -translate-y-1/2 text-gray-400">
+                                                    %
+                                                </span>
+                                            </div>
+
+                                            <Link
+                                                size={14}
+                                                className="text-emerald-500"
+                                            />
+
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    className="w-32 rounded border py-1 pr-3 pl-8 text-right"
+                                                    value={data.tax_total}
+                                                    onChange={(e) =>
+                                                        handleTaxChange(
+                                                            'amount',
+                                                            Number(
+                                                                e.target.value,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                                <span className="absolute top-1/2 left-2 -translate-y-1/2 text-gray-400">
+                                                    Tk.
+                                                </span>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setData({
+                                                        ...data,
+                                                        tax_percent: null,
+                                                        tax_total: null,
+                                                    })
+                                                }
+                                                className="text-red-400 hover:text-red-600"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Dynamic Charges */}
                                 {data.charges.map((charge, idx) => (
@@ -677,13 +844,65 @@ export default function PurchasePage({
                                     </div>
                                 ))}
 
-                                <div className="flex items-center justify-end gap-3 border-t pt-4">
-                                    <span className="font-bold text-gray-800">
-                                        Total Amount
-                                    </span>
-                                    <div className="w-48 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2 text-right text-lg font-black text-emerald-700">
-                                        Tk. {totalAmount.toFixed(2)}
+                                <div className="space-y-3 border-t pt-4">
+                                    {/* Total Amount Display */}
+                                    <div className="flex items-center justify-end gap-3">
+                                        <span className="font-bold text-gray-800">
+                                            Total Amount
+                                        </span>
+                                        <div className="w-48 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2 text-right text-lg font-black text-emerald-700">
+                                            Tk. {totalAmount.toFixed(2)}
+                                        </div>
                                     </div>
+
+                                    {/* Payment Method & Paid Amount */}
+                                    <div className="flex items-center justify-end gap-3">
+                                        <span className="text-xs font-semibold text-gray-500 uppercase">
+                                            Paid Amount
+                                        </span>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                value={data.paid_amount}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'paid_amount',
+                                                        Number(e.target.value),
+                                                    )
+                                                }
+                                                className="w-32 rounded border border-gray-300 px-3 py-1 text-right text-sm font-bold text-emerald-600 outline-none focus:ring-1 focus:ring-emerald-500"
+                                            />
+                                            <span className="absolute top-1/2 left-2 -translate-y-1/2 text-[10px] text-gray-400">
+                                                Tk.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-end gap-3">
+                                        <span className="text-xs font-semibold text-gray-500 uppercase">
+                                             Due Amount
+                                        </span>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                value={dueAmount}
+                                                className="w-32 readOnly rounded border border-gray-300 px-3 py-1 text-right text-sm font-bold text-emerald-600 outline-none focus:ring-1 focus:ring-emerald-500"
+                                            />
+                                            <span className="absolute top-1/2 left-2 -translate-y-1/2 text-[10px] text-gray-400">
+                                                Tk.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Short Warning if Overpaid */}
+                                    {dueAmount < 0 && (
+                                        <div className="flex justify-end">
+                                            <span className="text-[10px] font-medium text-orange-500 italic">
+                                                Note: Change to return: Tk.{' '}
+                                                {Math.abs(dueAmount).toFixed(2)}
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

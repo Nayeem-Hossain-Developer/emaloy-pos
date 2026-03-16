@@ -15,6 +15,8 @@ import {
     ShoppingCart,
     ClipboardList,
     Globe,
+    Rocket,
+    X,
 } from 'lucide-react';
 
 interface Props {
@@ -25,6 +27,8 @@ interface Props {
 export default function DashboardLayout({ children, user }: Props) {
     const [isShopOpen, setIsShopOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isMoreOpen, setIsMoreOpen] = useState(false);
+
     const { url } = usePage();
 
     const navItems = [
@@ -57,6 +61,19 @@ export default function DashboardLayout({ children, user }: Props) {
         },
         { label: 'Parties', icon: Users, active: false, href: '/party' },
         { label: 'Inventory', icon: Box, active: false, href: '/inventory' },
+    ];
+
+    const mainNavItems = [
+        { label: 'Home', icon: LayoutDashboard, href: '/dashboard' },
+        { label: 'Transaction', icon: ArrowLeftRight, href: '/transaction' },
+        { label: 'Parties', icon: Users, href: '/party' },
+        { label: 'Inventory', icon: Box, href: '/inventory' },
+        { label: 'More', icon: Menu, onClick: () => setIsMoreOpen(!isMoreOpen) },
+    ];
+
+    const moreMenuItems = [
+        { label: 'Quick Pos', icon: ShoppingCart, href: '/pos',color: 'bg-blue-100 text-blue-600' },
+        { label: 'Purchase', icon: Rocket, href: '/quick/purchase',color: 'bg-purple-100 text-purple-600' },
     ];
 
     return (
@@ -169,7 +186,7 @@ export default function DashboardLayout({ children, user }: Props) {
             </main>
 
             {/* Mobile Bottom Tab Bar (Remains same for consistency) */}
-            <nav className="pb-safe fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t border-gray-100 bg-white px-2 md:hidden">
+            {/* <nav className="pb-safe fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t border-gray-100 bg-white px-2 md:hidden">
                 {[
                     {
                         label: 'Home',
@@ -206,7 +223,69 @@ export default function DashboardLayout({ children, user }: Props) {
                         </Link>
                     );
                 })}
-            </nav>
+            </nav> */}
+            <div
+        className={`fixed inset-0 z-[60] transition-all duration-300 ${
+          isMoreOpen ? 'visible bg-black/40 backdrop-blur-sm' : 'invisible bg-transparent'
+        }`}
+        onClick={() => setIsMoreOpen(false)}
+      >
+        <div
+          className={`absolute bottom-0 left-0 right-0 rounded-t-[32px] bg-white p-6 shadow-2xl transition-transform duration-300 ease-out ${
+            isMoreOpen ? 'translate-y-0' : 'translate-y-full'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Pull Indicator */}
+          <div className="mx-auto mb-6 h-1.5 w-12 rounded-full bg-gray-200" />
+
+          <div className="mb-6 flex items-center justify-between px-2">
+            <h2 className="text-xl font-bold text-gray-800">More Items</h2>
+            <button onClick={() => setIsMoreOpen(false)} className="rounded-full bg-gray-100 p-2">
+              <X size={20} className="text-gray-500" />
+            </button>
+          </div>
+
+          {/* Grid Layout for "More" Items */}
+          <div className="grid grid-cols-3 gap-4 pb-10">
+            {moreMenuItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setIsMoreOpen(false)}
+                className="flex flex-col items-center gap-2 transition-transform active:scale-90"
+              >
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.color}`}>
+                  <item.icon size={28} />
+                </div>
+                <span className="text-xs font-semibold text-gray-600">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Main Bottom Navigation */}
+      <nav className="pb-safe fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t border-gray-100 bg-white px-2 md:hidden">
+        {mainNavItems.map((item) => {
+          const isActive = item.href && url.startsWith(item.href);
+          const Component = item.onClick ? 'button' : Link;
+
+          return (
+            <Component
+              key={item.label}
+              href={item.href}
+              onClick={item.onClick}
+              className={`flex flex-1 flex-col items-center gap-1 transition-all ${
+                isActive ? 'text-[#04AA6D]' : 'text-gray-400'
+              }`}
+            >
+              <item.icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+              <span className="text-[10px] font-medium leading-none">{item.label}</span>
+            </Component>
+          );
+        })}
+      </nav>
         </div>
     );
 }

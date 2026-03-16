@@ -38,6 +38,7 @@ import ThermalReceipt from '@/components/custom/pos-print';
 import PaymentModal from '@/components/pos/PaymentModal';
 import EditItemModal from '@/components/pos/EditItemModal';
 import SmartCalculatorModal from '@/components/pos/SmartCalculatorModal';
+import VariantPickerModal from '@/components/pos/VariantPickerModal';
 // --- Types ---
 interface Variant {
     id: number;
@@ -471,7 +472,7 @@ export default function QuickPos() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 overflow-y-auto p-3 pb-24 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 overflow-y-auto p-3 pb-24 lg:grid-cols-4 2xl:grid-cols-6">
                     {filteredProducts.map((product) => (
                         <div
                             key={product.id}
@@ -941,7 +942,7 @@ export default function QuickPos() {
             )}
 
             {/* Variant Modal */}
-            {variantPicker && (
+            {/* {variantPicker && (
                 <div className="fixed inset-0 z-[1600] flex items-center justify-center bg-black/60 p-4">
                     <div className="w-full max-w-xs rounded-2xl bg-white p-4 shadow-2xl">
                         <div className="mb-3 flex items-center justify-between">
@@ -970,7 +971,14 @@ export default function QuickPos() {
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}
+
+            <VariantPickerModal
+                isOpen={variantPicker ? true:false}
+                product={variantPicker}
+                onClose={() => setVariantPicker(null)}
+                onSelect={handleAddToCart}
+            />
 
             {/* User Modal */}
             {showUserModal && (

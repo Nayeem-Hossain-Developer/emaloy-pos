@@ -11,6 +11,8 @@ import {
     ChevronDown,
     Bell,
     Target,
+    Rocket,
+    ChevronRight,
 } from 'lucide-react';
 import DashboardLayout from '@/layouts/DashboardLayout';
 
@@ -32,9 +34,29 @@ export default function Dashboard({ auth }: { auth: any }) {
                             <h2 className="text-lg font-bold text-gray-900">
                                 Shortcuts
                             </h2>
-                            <button className="flex items-center gap-2 text-sm font-semibold text-[#04AA6D]">
+                            {/* <button className="flex items-center gap-2 text-sm font-semibold text-[#04AA6D]">
                                 <Pencil size={18} /> Edit Menu
-                            </button>
+                            </button> */}
+                            <Link
+                                href="/quick/purchase"
+                                className="group flex items-center gap-2 rounded-md border border-[#04AA6D]/20 bg-[#04AA6D]/5 px-2 py-1.5 text-sm font-bold text-[#04AA6D] transition-all hover:bg-[#04AA6D] hover:text-white active:scale-95 md:px-4 md:py-2"
+                            >
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#04AA6D] text-white transition-colors group-hover:bg-white group-hover:text-[#04AA6D]">
+                                    <Rocket size={14} fill="currentColor" />
+                                </div>
+
+                                <span className="whitespace-nowrap">
+                                    Quick{' '}
+                                    <span className="hidden md:inline">
+                                        Purchase
+                                    </span>
+                                </span>
+
+                                <ChevronRight
+                                    size={16}
+                                    className="ml-1 hidden opacity-50 transition-opacity group-hover:opacity-100 md:block"
+                                />
+                            </Link>
                         </div>
 
                         {/* Stats Grid */}
@@ -105,7 +127,7 @@ export default function Dashboard({ auth }: { auth: any }) {
                                         Pending Orders
                                     </p>
                                 </div>
-                                <div className="rounded-xl bg-[#EBF9F5] p-3 hidden md:block">
+                                <div className="hidden rounded-xl bg-[#EBF9F5] p-3 md:block">
                                     <MoreVertical
                                         size={24}
                                         className="text-[#04AA6D]"
@@ -121,7 +143,7 @@ export default function Dashboard({ auth }: { auth: any }) {
                                         Out of Stock
                                     </p>
                                 </div>
-                                <div className="rounded-xl bg-[#FEEEEE] p-3 hidden md:block">
+                                <div className="hidden rounded-xl bg-[#FEEEEE] p-3 md:block">
                                     <Box size={24} className="text-[#FF4D4D]" />
                                 </div>
                             </div>

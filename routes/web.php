@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //transaction
     Route::inertia('transaction', 'transaction/index');
     Route::inertia('pos/test', 'QuickPos copy');
+    Route::inertia('customer/transaction', 'transaction/CustomerTransaction');
 
 });
 
